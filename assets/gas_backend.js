@@ -64,6 +64,8 @@ var KKD135Gas = (function () {
       // --- 写真の閲覧（顧客） ---
       list: function (caseId) { return customer({ action: 'getCustomerPhotos', caseId: caseId }); },
       file: function (caseId, photoId) { return customer({ action: 'getCustomerPhotoFile', caseId: caseId, photoId: photoId }); },
+      // 写真の掲載の可否（お客様の意思確認）。consent は 'yes' か 'no'
+      setConsent: function (caseId, consent) { return customer({ action: 'setPhotoConsent', caseId: caseId, consent: consent }); },
       // --- 価格（誰でも・読むだけ） ---
       getPricing: function () { return post({ action: 'getPricing' }); },
       // --- 追加項目（業者） ---

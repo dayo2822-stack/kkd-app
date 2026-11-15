@@ -103,13 +103,19 @@ var KKD135PhotoUI = (function () {
   }
 
   // ---- 顧客：公開された写真の閲覧（見た目は v13.4 の「施工写真の確認」と同じカード） ----
+  // 写真の掲載の可否（Human PM 2026-11-15）：報告の後、まだ答えていなければ、写真の前に問いを1つ出す。
+  // 「掲載してよい」「掲載しない」のどちらを選んでも、写真は見られる（答えを、見る条件にしない）。保存に失敗しても、写真は出す。
+  // backend に setConsent が無い（デモ・旧い通信部品）ときは、問いを出さず、従来どおり写真を出す。
+  var CONSENT_Q = '今回の施工写真を、当店のホームページ等で、作業の紹介として使わせていただいてもよろしいですか。お名前・ご住所は出しません。どちらを選んでも、写真はご覧いただけます。';
+  var CONSENT_LABEL = { yes: '掲載してよい', no: '掲載しない' };
   function renderCustomer(root, ctx) {
-    root.innerHTML = '<div class="photo-viewer-grid"></div><div class="cust-msg"></div>';
-    var grid = root.querySelector('.photo-viewer-grid'), msg = root.querySelector('.cust-msg');
-    return ctx.backend.list(ctx.caseId).then(function (r) {
-      var list = (r && r.status === 'OK' && r.photos) || [];
-      if (list.length === 0) { msg.innerHTML = '<div class="notice warn" style="margin:8px 0;font-size:9.5px;">⚠️ 業者が現場写真の登録作業を行っています。登録完了次第、即座に反映されます。</div>'; return { count: 0 }; }
-      return Promise.all(list.map(function (p) {
+    root.innerHTML = '<div class="consent-box"></div><div class="photo-viewer-grid"></div><div class="cust-msg"></div><div class="consent-now"></div>';
+    var box = root.querySelector('.consent-box'), grid = root.querySelector('.photo-viewer-grid'), msg = root.querySelector('.cust-msg'), now = root.querySelector('.consent-now');
+    var canAsk = !!(ctx.backend && typeof ctx.backend.setConsent === 'function');
+    var list = [], shown = null, current = '';
+    function showPhotos() {
+      if (shown) return shown;   // 写真は1回だけ描く（選び直しても、二重に出さない）
+      shown = Promise.all(list.map(function (p) {
         return ctx.backend.file(ctx.caseId, p.photoId).then(function (f) {
           var card = document.createElement('div'); card.className = 'photo-viewer-card has-photo';
           var ok = f && f.status === 'OK' && f.base64;
@@ -118,6 +124,38 @@ var KKD135PhotoUI = (function () {
           grid.appendChild(card);
         });
       })).then(function () { msg.innerHTML = '<div class="notice ok" style="margin:8px 0;font-size:9.5px;">✓ 施工写真を確認できます。</div>'; return { count: list.length }; });
+      return shown;
+    }
+    function drawNow() {
+      if (!canAsk || !CONSENT_LABEL[current]) { now.innerHTML = ''; return; }
+      now.innerHTML = '<div class="mini consent-state" style="margin:6px 0;">写真の掲載：<b>' + CONSENT_LABEL[current] + '</b>　<button type="button" class="btn secondary consent-change" style="padding:2px 8px;font-size:9px;">変更</button></div>';
+      now.querySelector('.consent-change').onclick = function () { ask(); };
+    }
+    function choose(v) {
+      if (v !== 'yes' && v !== 'no') return Promise.resolve({ count: 0 });
+      Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) { b.disabled = true; });
+      return Promise.resolve().then(function () { return ctx.backend.setConsent(ctx.caseId, v); }).then(function (r) { return r; }, function () { return null; }).then(function (r) {
+        if (r && r.status === 'OK') { current = v; box.innerHTML = ''; }
+        else box.innerHTML = '<div class="notice warn consent-fail" style="margin:8px 0;font-size:9.5px;">お答えを保存できませんでした。写真は、このままご覧いただけます。お手数ですが、後ほど、もう一度お選びください。</div>';
+        drawNow();
+        return showPhotos();
+      });
+    }
+    function ask() {
+      now.innerHTML = '';
+      // ボタンは、同じ大きさ・同じ色（片方を目立たせない）
+      box.innerHTML = '<div class="notice consent-ask" style="margin:8px 0;font-size:10px;">' + CONSENT_Q +
+        '<div style="display:flex;gap:6px;margin-top:6px;"><button type="button" class="btn secondary consent-yes" style="flex:1;">' + CONSENT_LABEL.yes + '</button><button type="button" class="btn secondary consent-no" style="flex:1;">' + CONSENT_LABEL.no + '</button></div></div>';
+      box.querySelector('.consent-yes').onclick = function () { choose('yes'); };
+      box.querySelector('.consent-no').onclick = function () { choose('no'); };
+    }
+    return ctx.backend.list(ctx.caseId).then(function (r) {
+      list = (r && r.status === 'OK' && r.photos) || [];
+      current = (r && (r.consent === 'yes' || r.consent === 'no')) ? r.consent : '';
+      if (list.length === 0) { msg.innerHTML = '<div class="notice warn" style="margin:8px 0;font-size:9.5px;">⚠️ 業者が現場写真の登録作業を行っています。登録完了次第、即座に反映されます。</div>'; return { count: 0 }; }
+      if (canAsk && current === '') { ask(); return { count: 0, asked: true, choose: choose }; }   // 答えるまで、写真は描かない（答えは、どちらでもよい）
+      drawNow();
+      return showPhotos().then(function (x) { return { count: x.count, consent: current, choose: choose }; });
     });
   }
 
