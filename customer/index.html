@@ -455,14 +455,14 @@ h3{font-size:14px;margin:0 0 10px}.step{font-size:9px;color:var(--accent);font-w
 </section>
 </div>
 
-<script>window.KKD135_ENV={"role": "customer", "liffId": "2012309379-K8bQpjOF", "gasUrl": "https://script.google.com/macros/s/AKfycbzAtBFhiS4XuomY8tsmsMpJG7ZgtJo7VseGejWt3cdxYY7uwfdfW05UVX60xWwQuV0c/exec", "build": "6a684470ff", "loadingMedia": ""};</script>
+<script>window.KKD135_ENV={"role": "customer", "liffId": "2012309379-K8bQpjOF", "gasUrl": "https://script.google.com/macros/s/AKfycbzAtBFhiS4XuomY8tsmsMpJG7ZgtJo7VseGejWt3cdxYY7uwfdfW05UVX60xWwQuV0c/exec", "build": "f5588b7697", "loadingMedia": ""};</script>
 <script>(function(){try{var b=window.KKD135_ENV&&window.KKD135_ENV.build;if(!b||!window.fetch)return;fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build||j.build===b)return;var u=new URL(location.href);if(u.searchParams.get('_v')===j.build)return;u.searchParams.set('_v',j.build);location.replace(u.toString());}).catch(function(){});}catch(e){}})();</script>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<script src="../assets/pricing_source.js?v=6a684470ff"></script>
-<script src="../assets/photo_report_logic.js?v=6a684470ff"></script>
-<script src="../assets/photo_report_ui.js?v=6a684470ff"></script>
-<script src="../assets/gas_backend.js?v=6a684470ff"></script>
-<script src="../assets/jobs_from_gas.js?v=6a684470ff"></script>
+<script src="../assets/pricing_source.js?v=f5588b7697"></script>
+<script src="../assets/photo_report_logic.js?v=f5588b7697"></script>
+<script src="../assets/photo_report_ui.js?v=f5588b7697"></script>
+<script src="../assets/gas_backend.js?v=f5588b7697"></script>
+<script src="../assets/jobs_from_gas.js?v=f5588b7697"></script>
 <script>
 const TIMES=["08:00〜09:00","09:00〜10:00","10:00〜11:00","11:00〜12:00","12:00〜13:00","13:00〜14:00","14:00〜15:00","15:00〜16:00","16:00〜17:00","17:00〜18:00","18:00〜19:00","19:00〜20:00"];
 const SERVICES={
@@ -1261,6 +1261,7 @@ function renderCBody(){
           <button type="button" class="stepper-btn" onclick="changeUnits(1)">＋</button>
           <span style="font-size:12px;font-weight:800;color:var(--muted);">${PRICE[state.booking.service]?.unit||"台"}</span>
         </div>
+        <div class="mini units-limit-note" style="margin-top:4px;">この画面でご予約いただけるのは、${kkd135MinUnits()}〜${kkd135MaxUnits()}台です。${kkd135MaxUnits()+1}台以上は、リッチメニューの「お問合せ」から、ご相談ください。</div>
       </div>`;
       for(let i=1;i<=state.booking.units;i++){const o=state.booking.unitOptions[i]||[];h+=`<div class="job"><b>${i}台目</b>${customerOptions().map(x=>`<label class="check"><input type="checkbox" data-n="${esc(x.name)}" ${o.includes(x.name)?"checked":""} onchange="toggleUnitOption(${i},this.dataset.n,this.checked)">${esc(x.name)}（+¥${x.price.toLocaleString()}）</label>`).join("")}</div>`}
     } else h+=`<div class="notice">サービス固有の条件・オプションをサービスマスタから表示する想定です。</div>`;
@@ -1444,7 +1445,7 @@ function confirmBooking(){
   if(window.__kkd135Booking) return;
   var b = state.booking;
   b.requestId = b.requestId || ("R" + Date.now() + Math.floor(Math.random() * 1000000)); // 再送しても、二重に作られない
-  if(b.units < kkd135MinUnits() || b.units > kkd135MaxUnits()){ alert("台数は" + kkd135MinUnits() + "〜" + kkd135MaxUnits() + "台で、ご予約ください。（数量を、確認画面の前の手順で変えられます）"); return; }
+  if(b.units < kkd135MinUnits() || b.units > kkd135MaxUnits()){ alert("台数は" + kkd135MinUnits() + "〜" + kkd135MaxUnits() + "台で、ご予約ください。" + (kkd135MaxUnits() + 1) + "台以上は、リッチメニューの「お問合せ」から、ご相談ください。（数量を、確認画面の前の手順で変えられます）"); return; }
   window.__kkd135Booking = true;
   be.createBooking({ requestId: b.requestId, units: b.units, selections: kkd135Selections(), date1: b.date1, time1: kkd135Hm(b.time1), date2: b.date2 || "", time2: b.date2 ? kkd135Hm(b.time2) : "", name: b.name, phone: b.phone || "", zip: b.zip, address: b.address, note: b.note || "" }).then(function(r){
     window.__kkd135Booking = false;
@@ -2267,7 +2268,7 @@ var KKD135_BACKEND = (function(){
 
 // ---- v13.5 価格：料金マスタ（GASの getPricing）が唯一の元。通信できない単体のモックでは、下の控え（料金マスタと同じ値）を使う ----
 var KKD135_PRICING = {
-  unitPrice: 33000, minUnits: 2, maxUnits: 6,
+  unitPrice: 33000, minUnits: 2, maxUnits: 7,
   options: [
     { code: "OPT_ANTI_MOLD", name: "防カビ抗菌コート", price: 2200, unit: "台" },
     { code: "OPT_OUTDOOR_CLEAN", name: "室外機洗浄", price: 4400, unit: "台" },
@@ -3825,6 +3826,6 @@ window.addEventListener('focus', fetchSharedState); }
 </script>
 
 
-<script src="../assets/app_boot.js?v=6a684470ff"></script>
+<script src="../assets/app_boot.js?v=f5588b7697"></script>
 </body>
 </html>
