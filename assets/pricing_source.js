@@ -154,7 +154,10 @@ var KKD135PRICE = (function () {
     return Math.round(total + ex);
   }
   // 予約枠として押さえる時間（分）：1時間単位に切り上げる（予約の枠が、1時間単位のため）
-  function blockMinutes(units, extraMins, steps) { var m = workMinutes(units, extraMins, steps); return Math.ceil(m / 60) * 60; }
+  // 8台以上は、人を増やして1日で終える（PM 2026-11-27）。予約の枠は、終日（08:00〜20:00）を押さえる。開始は08:00だけになる。作業時間の式と料金は変えない
+  var FULL_DAY_UNITS = 8, DAY_MINS = 720;
+  function isFullDay(units) { return Number(units) >= FULL_DAY_UNITS; }
+  function blockMinutes(units, extraMins, steps) { var m = workMinutes(units, extraMins, steps); return (m > 0 && isFullDay(units)) ? DAY_MINS : Math.ceil(m / 60) * 60; }
 
-  return { fromRows: fromRows, calc: calc, diff: diff, REQUIRED: REQUIRED, workMinutes: workMinutes, blockMinutes: blockMinutes, WORK_STEPS: WORK_STEPS };
+  return { fromRows: fromRows, calc: calc, diff: diff, REQUIRED: REQUIRED, workMinutes: workMinutes, blockMinutes: blockMinutes, isFullDay: isFullDay, DAY_MINS: DAY_MINS, WORK_STEPS: WORK_STEPS };
 })();

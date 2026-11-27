@@ -455,14 +455,14 @@ h3{font-size:14px;margin:0 0 10px}.step{font-size:9px;color:var(--accent);font-w
 </section>
 </div>
 
-<script>window.KKD135_ENV={"role": "customer", "liffId": "2012309379-K8bQpjOF", "gasUrl": "https://script.google.com/macros/s/AKfycbzAtBFhiS4XuomY8tsmsMpJG7ZgtJo7VseGejWt3cdxYY7uwfdfW05UVX60xWwQuV0c/exec", "build": "f5588b7697", "loadingMedia": ""};</script>
+<script>window.KKD135_ENV={"role": "customer", "liffId": "2012309379-K8bQpjOF", "gasUrl": "https://script.google.com/macros/s/AKfycbzAtBFhiS4XuomY8tsmsMpJG7ZgtJo7VseGejWt3cdxYY7uwfdfW05UVX60xWwQuV0c/exec", "build": "5c28903066", "loadingMedia": ""};</script>
 <script>(function(){try{var b=window.KKD135_ENV&&window.KKD135_ENV.build;if(!b||!window.fetch)return;fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build||j.build===b)return;var u=new URL(location.href);if(u.searchParams.get('_v')===j.build)return;u.searchParams.set('_v',j.build);location.replace(u.toString());}).catch(function(){});}catch(e){}})();</script>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<script src="../assets/pricing_source.js?v=f5588b7697"></script>
-<script src="../assets/photo_report_logic.js?v=f5588b7697"></script>
-<script src="../assets/photo_report_ui.js?v=f5588b7697"></script>
-<script src="../assets/gas_backend.js?v=f5588b7697"></script>
-<script src="../assets/jobs_from_gas.js?v=f5588b7697"></script>
+<script src="../assets/pricing_source.js?v=5c28903066"></script>
+<script src="../assets/photo_report_logic.js?v=5c28903066"></script>
+<script src="../assets/photo_report_ui.js?v=5c28903066"></script>
+<script src="../assets/gas_backend.js?v=5c28903066"></script>
+<script src="../assets/jobs_from_gas.js?v=5c28903066"></script>
 <script>
 const TIMES=["08:00〜09:00","09:00〜10:00","10:00〜11:00","11:00〜12:00","12:00〜13:00","13:00〜14:00","14:00〜15:00","15:00〜16:00","16:00〜17:00","17:00〜18:00","18:00〜19:00","19:00〜20:00"];
 const SERVICES={
@@ -1334,9 +1334,10 @@ function toggleUnitOption(i,o,on){state.booking.unitOptions[i]=state.booking.uni
 function durationHoursForBooking(){
   const p=PRICE[state.booking.service]||{mins:60};
   let optionCount=0;Object.values(state.booking.unitOptions).forEach(a=>optionCount+=a.length);
+  if(KKD135PRICE.isFullDay(state.booking.units)) return KKD135PRICE.DAY_MINS/60; // 8台以上は終日
   return Math.max(1,Math.ceil(kkd135WorkMinsFor(state.booking.units, state.booking.unitOptions)/60));
 }
-function durationHoursForJob(j){return Math.max(1,Math.ceil(calcMinutes(j)/60));}
+function durationHoursForJob(j){return (j&&KKD135PRICE.isFullDay(j.units))?KKD135PRICE.DAY_MINS/60:Math.max(1,Math.ceil(calcMinutes(j)/60));}
 function timeIndex(t){var i=TIMES.indexOf(t); if(i>=0||!t) return i; var m=String(t).match(/^(\d{1,2}):(\d{2})/); if(!m) return -1; var key=("0"+m[1]).slice(-2)+":"+m[2]; return TIMES.findIndex(function(x){return x.indexOf(key)===0;});}
 function reservedStartsAndBlocks(ds,vendorId){
   const blocked=new Set();
@@ -1438,7 +1439,7 @@ function kkd135Selections(){
   Object.keys(state.booking.unitOptions || {}).forEach(function(u){ (state.booking.unitOptions[u] || []).forEach(function(n){ var c = codeByName[n]; if(c) sel[c] = (sel[c] || 0) + 1; }); });
   return sel;
 }
-var KKD135_BOOKING_ERRORS = { INVALID_INPUT: "入力内容を確かめてください（台数・氏名・郵便番号・住所・日時など）。", TOO_MANY_OPEN: "未完了の予約が多すぎます。完了後に、もう一度お試しください。", PRICING_INVALID: "料金を取得できませんでした。しばらくしてから、もう一度お試しください。", UNAUTHENTICATED: "ログインの有効期限が切れました。画面を開き直してください。", BUSY: "混み合っています。少し待って、もう一度お試しください。", SLOT_TAKEN: "選んだ日時は、すでに予約が入りました。別の日時を選んでください。", AREA_UNAVAILABLE: "ご予約が混雑しています、改めてお申し込み下さい" };
+var KKD135_BOOKING_ERRORS = { INVALID_INPUT: "入力内容を確かめてください（台数・氏名・郵便番号・住所・日時など）。", TOO_MANY_OPEN: "未完了の予約が多すぎます。完了後に、もう一度お試しください。", PRICING_INVALID: "料金を取得できませんでした。しばらくしてから、もう一度お試しください。", UNAUTHENTICATED: "ログインの有効期限が切れました。画面を開き直してください。", BUSY: "混み合っています。少し待って、もう一度お試しください。", SLOT_TAKEN: "選んだ日時は、すでに予約が入りました。別の日時を選んでください。", AREA_UNAVAILABLE: "ご予約が混雑しています、改めてお申し込み下さい", OUT_OF_HOURS: "選んだ開始時刻では、作業が受付時間（8:00〜20:00）に収まりません。開始時刻を選び直してください。" };
 function confirmBooking(){
   var be = window.KKD135_BACKEND, env = window.KKD135_ENV || {};
   if(!be || typeof be.createBooking !== "function" || env.role !== "customer") return confirmBookingLocal(null);
@@ -2268,7 +2269,7 @@ var KKD135_BACKEND = (function(){
 
 // ---- v13.5 価格：料金マスタ（GASの getPricing）が唯一の元。通信できない単体のモックでは、下の控え（料金マスタと同じ値）を使う ----
 var KKD135_PRICING = {
-  unitPrice: 33000, minUnits: 2, maxUnits: 7,
+  unitPrice: 33000, minUnits: 2, maxUnits: 10,
   options: [
     { code: "OPT_ANTI_MOLD", name: "防カビ抗菌コート", price: 2200, unit: "台" },
     { code: "OPT_OUTDOOR_CLEAN", name: "室外機洗浄", price: 4400, unit: "台" },
@@ -3025,7 +3026,7 @@ function kkd135DayItems(ds) {
   var out = [];
   state.jobs.forEach(function (j) {
     if (j.completed || j.declined) return;
-    var mins = Math.ceil(calcMinutes(j) / 60) * 60;
+    var mins = KKD135PRICE.isFullDay(j.units) ? KKD135PRICE.DAY_MINS : Math.ceil(calcMinutes(j) / 60) * 60;
     if (j.vendorChoice) {
       if (j.scheduledDate === ds) out.push({ j: j, start: kkd135StartMin(j.scheduledTime), mins: mins, kind: "fixed", time: j.scheduledTime, date: ds });
       return;
@@ -3826,6 +3827,6 @@ window.addEventListener('focus', fetchSharedState); }
 </script>
 
 
-<script src="../assets/app_boot.js?v=f5588b7697"></script>
+<script src="../assets/app_boot.js?v=5c28903066"></script>
 </body>
 </html>
